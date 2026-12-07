@@ -686,7 +686,7 @@
         sync.again = false;
         if (!sync.dirty || !sync.base) { // ler
           const r = await api("GET");
-          if (r.status === 503 || r.status === 404) { localOnly(); break; }
+          if (r.status === 503 || r.status === 404) { localOnly(r.status === 404 ? "Dados só neste navegador (pasta api não publicada)" : "Dados só neste navegador (banco não configurado)"); break; }
           if (!r.ok) throw new Error("http " + r.status);
           const j = await r.json(); sync.on = true;
           if (j.same) setStatus("ok", "Sincronizado");
@@ -707,7 +707,7 @@
         throw new Error("http " + r.status);
       }
     } catch (e) {
-      setStatus("off", e.message === "auth" ? "Senha incorreta. Recarregue a página." : "Sem conexão. Tentando de novo…");
+      setStatus("off", e.message === "auth" ? "Senha incorreta. Recarregue a página." : /^http 5/.test(e.message) ? "Erro no servidor (" + e.message + "). Tentando de novo…" : "Sem conexão. Tentando de novo…");
     } finally { sync.busy = false; if (sync.again) { sync.again = false; syncNow(); } }
   }
   setInterval(() => { if (document.visibilityState === "visible") syncNow(); }, 30000);
