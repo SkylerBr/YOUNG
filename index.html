@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Young · Guilda PokeXGames</title>
+<meta name="description" content="Organização interna da guilda Young: balanço de investimento em Pokémon, guild bank e timers de skills dos bosses.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="assets/logo.png" alt="Logo da guilda Young" width="112" height="112">
+    <h1>Young</h1>
+    <p>Organização interna da guilda · PokeXGames</p>
+    <span id="sync" class="sync" data-s="busy" role="status">Conectando…</span>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Seções">
+  <button role="tab" data-tab="balanco" aria-selected="true">Balanço</button>
+  <button role="tab" data-tab="bank" aria-selected="false">Guild bank</button>
+  <button role="tab" data-tab="bosses" aria-selected="false">Bosses</button>
+  <button role="tab" data-tab="membros" aria-selected="false">Membros e dados</button>
+</nav>
+
+<main>
+  <!-- ============ BALANÇO ============ -->
+  <section id="tab-balanco" class="panel">
+    <div class="mode-wrap">
+      <div class="seg big" id="mode-switch" role="group" aria-label="Pokémons considerados no balanço">
+        <button data-mode="guild" aria-pressed="true">Apenas da guild</button>
+        <button data-mode="total" aria-pressed="false">Totais do inventário</button>
+      </div>
+    </div>
+    <div class="summary" id="sum-balanco"></div>
+
+    <h2>Livro-caixa</h2>
+    <p class="hint">Cada membro deveria ter investido a mesma quantia. A barra mostra o quanto cada um está acima (verde, à direita) ou abaixo (vermelho, à esquerda) da cota igual. O guild bank soma ao que cada um já pôs.</p>
+    <div id="ledger" class="ledger"></div>
+
+    <div class="row-between">
+      <h2>Pokémons</h2>
+      <div class="row">
+        <div class="seg" id="role-filter">
+          <button data-role="ALL" aria-pressed="true">Todos</button>
+          <button data-role="DPS" aria-pressed="false">DPS</button>
+          <button data-role="TANK" aria-pressed="false">Tanks</button>
+          <button data-role="SUP" aria-pressed="false">Suportes</button>
+        </div>
+        <button class="btn primary" id="add-poke">Adicionar Pokémon</button>
+      </div>
+    </div>
+    <p class="hint">"Apenas da guild" mostra os Pokémons que a guilda já está dividindo; "Totais" soma todo o inventário, inclusive os suportes (divididos entre Fuleco e Kirito). Pokémon sem valor ficam fora da conta.</p>
+    <div class="table-wrap"><table class="grid" id="poke-table"></table></div>
+  </section>
+
+  <!-- ============ GUILD BANK ============ -->
+  <section id="tab-bank" class="panel" hidden>
+    <div class="summary" id="sum-bank"></div>
+
+    <h2>Movimentar o caixa</h2>
+    <div class="mode-wrap"><div class="seg big" id="kind-switch" role="group" aria-label="Tipo de movimentação">
+      <button data-kind="in" class="on" aria-pressed="true">Aporte</button>
+      <button data-kind="out" aria-pressed="false">Retirada</button>
+    </div></div>
+    <form id="deposit-form" class="form-inline" data-kind="in">
+      <label id="who-label">Membro <select name="m" required></select></label>
+      <label>Valor (kk) <input name="amount" type="number" step="0.1" min="0.1" value="3" required></label>
+      <label>Data <input name="date" type="date" required></label>
+      <label class="grow">Observação <input name="note" type="text" placeholder="opcional (ex.: compra do Goodra)"></label>
+      <label class="check only-out"><input type="checkbox" name="charge"> Descontar do balanço de quem retirou</label>
+      <button class="btn primary" type="submit" id="dep-submit">Registrar aporte</button>
+    </form>
+
+    <h2>Histórico do caixa</h2>
+    <p class="hint">Por semana: barras douradas são aportes, vermelhas são retiradas e a linha é o saldo acumulado.</p>
+    <div id="bank-chart" class="card chart"></div>
+
+    <div class="row-between">
+      <h2>Semanas</h2>
+      <div class="form-inline compact">
+        <label>Meta semanal (kk) <input id="weekly-goal" type="number" step="0.5" min="0" ></label>
+        <label>Primeira semana <input id="bank-start" type="date"></label>
+      </div>
+    </div>
+    <p class="hint">Cada semana começa na segunda-feira. ✓ = meta batida; um valor = pagou parcialmente.</p>
+    <div class="table-wrap"><table class="grid weeks" id="week-table"></table></div>
+
+    <h2>Movimentações</h2>
+    <div class="table-wrap"><table class="grid" id="deposit-table"></table></div>
+  </section>
+
+  <!-- ============ BOSSES ============ -->
+  <section id="tab-bosses" class="panel" hidden>
+    <div id="boss-grid-view">
+      <h2>Escolha um boss</h2>
+      <p class="hint">Clique na imagem para abrir as informações e os timers de skills.</p>
+      <div id="boss-grid"></div>
+    </div>
+
+    <div id="boss-detail" hidden>
+      <button class="btn back" id="boss-back">‹ Todos os bosses</button>
+      <div id="boss-info"></div>
+
+      <div id="panel-home">
+        <div id="skills-panel" class="card skills-panel">
+          <div class="timers-head">
+            <div class="hud-bar"><img class="hud-logo" src="assets/logo.png" alt="" width="28" height="28"><h2 id="panel-title">Timers de skills</h2><button class="btn small" id="hud-edit" title="Editar skills e teclas">Editar</button></div>
+            <button class="btn" id="pop-out" title="Abre uma janela pequena que fica por cima das outras e continua respondendo às teclas">Abrir em janela flutuante</button>
+          </div>
+          <div class="row controls">
+            <label class="check"><input type="checkbox" id="sound-on" checked> Som</label>
+            <label class="vol">Volume <input type="range" id="volume" min="0" max="100" value="60"></label>
+            <button class="btn" id="start-all">Iniciar todos</button>
+            <button class="btn" id="stop-all">Parar todos</button>
+          </div>
+          <p class="hint">Defina uma tecla para cada skill e aperte-a quando o boss usar. A contagem começa e, nos últimos 5 segundos, toca um bip por segundo.</p>
+          <div id="skills"></div>
+          <form id="skill-form" class="form-inline">
+            <label class="grow">Nova skill <input name="name" type="text" placeholder="Nome da skill" required></label>
+            <label>Recarga (s) <input name="cd" type="number" min="1" step="0.5" required></label>
+            <button class="btn" type="submit">Adicionar skill</button>
+          </form>
+          <div id="ptoast" role="status" aria-live="polite"></div>
+        </div>
+        <div id="panel-away" class="card away" hidden>
+          <p>Os timers estão na janela flutuante.</p>
+          <button class="btn" id="pop-back">Trazer de volta para cá</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MEMBROS ============ -->
+  <section id="tab-membros" class="panel" hidden>
+    <h2>Membros</h2>
+    <p class="hint">A cota igual é dividida entre todos os membros. Saulo e Saulim são a mesma pessoa: use sempre "Saulo".</p>
+    <form id="member-form" class="form-inline">
+      <label class="grow">Novo membro <input name="name" type="text" required></label>
+      <button class="btn primary" type="submit">Adicionar membro</button>
+    </form>
+    <div class="table-wrap"><table class="grid" id="member-table"></table></div>
+
+    <h2>Dados</h2>
+    <p class="hint">Os membros, Pokémons e o guild bank são compartilhados: qualquer alteração aparece para todos em instantes (o selo no topo mostra o estado). As skills e teclas dos timers ficam só no seu navegador. Exportar gera um backup.</p>
+    <div class="row">
+      <button class="btn" id="export">Exportar dados</button>
+      <label class="btn file">Importar dados <input type="file" id="import" accept="application/json" hidden></label>
+      <button class="btn danger" id="reset">Restaurar inventário original</button>
+    </div>
+  </section>
+</main>
+
+<!-- diálogo Pokémon -->
+<dialog id="poke-dialog">
+  <form method="dialog" id="poke-form">
+    <h3 id="poke-dialog-title">Pokémon</h3>
+    <div class="form-grid">
+      <label>Nome <input name="name" required></label>
+      <label>Função
+        <select name="role"><option value="DPS">DPS</option><option value="TANK">Tank</option><option value="SUP">Suporte</option></select>
+      </label>
+      <label>Boost <input name="boost" type="number" step="1" min="0" value="70"></label>
+      <label>Att/Def <input name="attdef" type="number" step="1" min="0" value="8"></label>
+      <label class="check span2"><input type="checkbox" name="guild"> Faz parte do balanço da guild</label>
+      <label class="span2">Valor total (kk) <input name="value" type="number" step="0.1" min="0" placeholder="vazio = ainda sem valor"></label>
+    </div>
+    <fieldset>
+      <legend>Participantes</legend>
+      <p class="hint">Marque quem pagou. Sem valor fixo, o preço é dividido igualmente. Com valor fixo, aquela pessoa paga só isso e os demais dividem o resto.</p>
+      <div id="parts-list" class="parts"></div>
+    </fieldset>
+    <p class="error" id="poke-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="poke-cancel">Cancelar</button>
+      <button class="btn primary" type="submit" id="poke-save">Salvar Pokémon</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
